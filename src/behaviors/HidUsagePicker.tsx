@@ -145,8 +145,8 @@ const HidUsageGrid = ({
 
   const categoryOrder = [
     "Letters",
-    "Numbers + Punctuation",
-    "Function + Navigation",
+    "Numbers/Punctuation",
+    "Function/Navigation/Mods",
     "Numpad",
     "Apps/Media/Special",
     "International",
@@ -161,8 +161,18 @@ const HidUsageGrid = ({
     return a.localeCompare(b);
   });
 
+  const selectedCategory = sortedCategories.find((category) =>
+    categorizedUsages[category].some(
+      (usage) => ((usage.pageId << 16) | usage.Id) === selectedKey,
+    ),
+  );
+
   return (
-    <Tabs className="flex flex-col">
+    <Tabs
+      key={selectedCategory}
+      className="flex flex-col"
+      defaultSelectedKey={selectedCategory}
+    >
       <TabList className="flex border-b">
         {sortedCategories.map((category) => (
           <Tab
@@ -273,14 +283,13 @@ export const HidUsagePicker = ({
 
   return (
     <div className="flex flex-col gap-2 relative">
-      <div className="flex gap-2 items-center">
-        {label && <Label id="hid-usage-picker">{label}:</Label>}
-        <CheckboxGroup
-          aria-label="Implicit Modifiers"
-          className="grid grid-flow-col gap-x-px auto-cols-[minmax(min-content,1fr)] content-stretch divide-x rounded-md"
-          value={mods}
-          onChange={modifiersChanged}
-        >
+      <CheckboxGroup
+        className="flex gap-2 items-center"
+        value={mods}
+        onChange={modifiersChanged}
+      >
+        <Label>Implicit Modifiers:</Label>
+        <div className="grid grid-flow-col gap-x-px auto-cols-[minmax(min-content,1fr)] content-stretch divide-x rounded-md">
           {all_mods.map((m) => (
             <Checkbox
               key={m}
@@ -290,8 +299,9 @@ export const HidUsagePicker = ({
               {mod_labels[m]}
             </Checkbox>
           ))}
-        </CheckboxGroup>
-      </div>
+        </div>
+      </CheckboxGroup>
+      {label && <Label id="hid-usage-picker">{label}:</Label>}
       <HidUsageGrid
         value={value}
         onValueChanged={selectionChanged}
