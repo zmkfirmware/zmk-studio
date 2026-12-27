@@ -120,7 +120,8 @@ export const LayerPicker = ({
 
   const layer_items = useMemo(() => {
     return layers.map((l, i) => ({
-      name: l.name || i.toLocaleString(),
+      name: l.name || "",
+      label: l.name ? `${i} - ${l.name}` : `${i}`,
       id: l.id,
       index: i,
       selected: i === selectedLayerIndex,
@@ -215,10 +216,10 @@ export const LayerPicker = ({
       >
         {(layer_item) => (
           <ListBoxItem
-            textValue={layer_item.name}
+            textValue={layer_item.label}
             className="p-1 b-1 my-1 group grid grid-cols-[1fr_auto] items-center aria-selected:bg-primary aria-selected:text-primary-content border rounded border-transparent border-solid hover:bg-base-300"
           >
-            <span>{layer_item.name}</span>
+            <span>{layer_item.label}</span>
             <Pencil
               className="h-4 w-4 mx-1 invisible group-hover:visible"
               onClick={() =>
